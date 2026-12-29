@@ -1,58 +1,33 @@
-# boltz
+# Boltz
 
-`boltz` packages [Boltz](https://github.com/jwohlwend/boltz) for TAFFISH.
+Boltz predicts molecular structures and estimates binding affinities between proteins and small molecules.
 
-Package identity:
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-- name: `boltz`
-- command: `taf-boltz`
-- kind: `tool`
-- version: `2.2.1-r1`
-- license: Apache-2.0
-- upstream: <https://github.com/jwohlwend/boltz>
+**TAFFISH Tool** · `boltz` · `2.2.1-r1` · [Upstream](https://github.com/jwohlwend/boltz) · [TAFFISH Hub](https://taffish.github.io/en/apps/boltz/2.2.1-r1/)
 
-## What This App Packages
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
-This app builds Boltz 2.2.1 from the pinned upstream `v2.2.1` source archive.
-It provides the upstream CLI and Python API, CUDA-enabled PyTorch and
-cuEquivariance on `linux/amd64`, and a native CPU runtime on `linux/arm64`.
+## Installation
 
-The multi-gigabyte Boltz-1 and Boltz-2 checkpoints and chemical component data
-are external. TAFFISH helper commands download exact, checksum-bound assets to
-a persistent host cache; the wrapper discovers and mounts that cache read-only.
-The guarded `boltz` command refuses an accidental first-run download by default.
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
 
-## Scope
+Container platforms: `linux/amd64`, `linux/arm64`.
 
-This app supports:
+```sh
+taf update
+taf install boltz 2.2.1-r1
+```
 
-- Boltz-2 structure prediction for proteins, DNA, RNA, ligands, and complexes
-- Boltz-2 protein-small-molecule affinity prediction
-- Boltz-1 structure prediction through `--model boltz1`
-- YAML inputs, deprecated upstream FASTA inputs, and directory batches
-- custom or empty protein MSA, optional remote MMseqs2 MSA generation,
-  templates, modified residues, cyclic polymers, and bond/pocket/contact
-  constraints
-- mmCIF or PDB structures, confidence JSON, affinity JSON, PAE/PDE/PLDDT NPZ,
-  and optional model embeddings
-- local, shared, or manually mounted model caches
-- NVIDIA GPU access on `linux/amd64` and CPU fallback on both architectures
+## Quick Start
 
-This release does not bundle model assets, training datasets, or a local MSA
-database/server. The pinned upstream source, docs, examples, and training code
-remain under `/opt/boltz/source`, but the image is validated as an inference
-runtime rather than a complete training appliance.
+Use the asset helper to preview the default download plan. No model cache or prediction input is required.
 
-## Container Contents
+```sh
+taf-boltz-v2.2.1-r1 boltz-download-assets --dry-run
+```
 
-- `boltz`: guarded upstream CLI with platform normalization
-- `boltz-upstream`: unguarded upstream CLI used internally
-- `boltz-download-assets`: resumable download and SHA256 verification helper
-- `boltz-check-assets`: cache size/checksum and optional checkpoint-load helper
-- `python` / `python3` / `torchrun`: Python and PyTorch runtime
-- `/opt/boltz/source`: pinned upstream source, examples, scripts, and docs
-- `/opt/boltz/share/python-packages.txt`: resolved Python package inventory
-- `/opt/boltz/share/system-packages.tsv`: Debian runtime package inventory
+Review the plan in the terminal. This dry run does not download model assets.
 
 ## Usage
 
@@ -94,7 +69,7 @@ On native `linux/arm64`, the wrapper also selects CPU inference automatically
 when no accelerator is specified. Apple GPU acceleration is not exposed through
 the Linux container.
 
-## Command Mode
+### Command Mode
 
 TAFFISH automatic command mode treats the first non-option argument as an
 executable inside the image. `predict` is an upstream subcommand, not a separate
@@ -115,40 +90,8 @@ taf-boltz python --version
 taf-boltz python analysis.py
 ```
 
-## Inputs
-
-YAML is the preferred input format. It can describe `protein`, `dna`, `rna`,
-and `ligand` entities. Ligands may use a CCD identifier or a SMILES string.
-Protein entries normally provide `msa: path/to/input.a3m`; `msa: empty` selects
-single-sequence mode. FASTA remains accepted by upstream but is deprecated.
-
-The input may be one `.yaml`/`.yml`/`.fasta` file or a flat directory of such
-files. Relative MSA and template paths are resolved inside the container, so
-keep them under the mounted working directory or add an explicit backend mount.
-The complete YAML schema is in the
-[upstream prediction manual](https://github.com/jwohlwend/boltz/blob/v2.2.1/docs/prediction.md).
-
-## Output Notes
-
-For input `input.yaml` and `--out_dir boltz-out`, upstream writes under:
-
-```text
-boltz-out/boltz_results_input/
-  processed/
-  predictions/input/
-    input_model_0.cif
-    confidence_input_model_0.json
-    pae_input_model_0.npz
-    pde_input_model_0.npz
-    plddt_input_model_0.npz
-    affinity_input.json           # only for requested affinity prediction
-```
-
-Exact files depend on `--output_format`, diffusion sample count, affinity,
-full PAE/PDE, and embedding options. Upstream may reuse processed data and
-existing predictions unless `--override` is supplied.
-
-## Preparing Model Assets
+<details>
+<summary>Preparing Model Assets</summary>
 
 No model or CCD asset is embedded in the image. The default Boltz-2 set is:
 
@@ -187,7 +130,7 @@ auto-discovery and `TAFFISH_BOLTZ_DATA_PATH` work without another path option.
 checkpoint on CPU. Interrupted downloads resume from `.part` files. Invalid
 existing files are not overwritten unless `--force` is explicitly supplied.
 
-### Boltz-1 assets
+#### Boltz-1 assets
 
 The optional Boltz-1 set contains `ccd.pkl` (346 MB) and
 `boltz1_conf.ckpt` (3.60 GB). Prepare and select it explicitly:
@@ -206,7 +149,7 @@ Use `--model all` to prepare or validate both complete sets in one cache.
 Boltz-1 assets are pinned to repository commit
 `7c1d83b779e4c65ecc37dfdf0c6b2788076f31e1`.
 
-### Cache discovery
+#### Cache discovery
 
 The wrapper searches these paths in order when no explicit path is set:
 
@@ -242,7 +185,7 @@ Apptainer. A symlink is useful only when its resolved target is visible to the
 selected backend. Rootful Docker may create downloaded host files as root;
 prepare the personal cache with a rootless backend or repair ownership afterward.
 
-### Offline transfer and guarded downloads
+#### Offline transfer and guarded downloads
 
 For offline use, prepare and validate the complete cache on a networked host,
 transfer the whole directory, then select it with `TAFFISH_BOLTZ_DATA_PATH`.
@@ -262,7 +205,9 @@ The TAFFISH helper is preferred because it pins source revisions, sizes, and
 checksums. `boltz-upstream` bypasses the guard and is intended only for expert
 debugging.
 
-## Remote MSA Service
+</details>
+
+### Remote MSA Service
 
 Without `--use_msa_server`, protein inputs need a local MSA path or
 `msa: empty`; this is the fully offline path. With `--use_msa_server`, Boltz
@@ -281,7 +226,123 @@ their values into `main.taf`. CLI credential options remain available upstream.
 Network availability, service policy, credentials, and remote result stability
 are outside the offline app contract.
 
-## Platform and Resources
+### TAFFISH help
+
+```sh
+taf-boltz-v2.2.1-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/boltz/2.2.1-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+### Inputs
+
+YAML is the preferred input format. It can describe `protein`, `dna`, `rna`,
+and `ligand` entities. Ligands may use a CCD identifier or a SMILES string.
+Protein entries normally provide `msa: path/to/input.a3m`; `msa: empty` selects
+single-sequence mode. FASTA remains accepted by upstream but is deprecated.
+
+The input may be one `.yaml`/`.yml`/`.fasta` file or a flat directory of such
+files. Relative MSA and template paths are resolved inside the container, so
+keep them under the mounted working directory or add an explicit backend mount.
+The complete YAML schema is in the
+[upstream prediction manual](https://github.com/jwohlwend/boltz/blob/v2.2.1/docs/prediction.md).
+
+### Output Notes
+
+For input `input.yaml` and `--out_dir boltz-out`, upstream writes under:
+
+```text
+boltz-out/boltz_results_input/
+  processed/
+  predictions/input/
+    input_model_0.cif
+    confidence_input_model_0.json
+    pae_input_model_0.npz
+    pde_input_model_0.npz
+    plddt_input_model_0.npz
+    affinity_input.json           # only for requested affinity prediction
+```
+
+Exact files depend on `--output_format`, diffusion sample count, affinity,
+full PAE/PDE, and embedding options. Upstream may reuse processed data and
+existing predictions unless `--override` is supplied.
+
+## Technical Details
+
+Release: [v2.2.1-r1](https://github.com/taffish/boltz/tree/v2.2.1-r1) · [Package manifest](https://github.com/taffish/boltz/blob/3d6f10fb6d92812b178c25a84b78ca05a40a1c3b/taffish.toml) · Image: `ghcr.io/taffish/boltz:2.2.1-r1`
+
+<details>
+<summary>Package overview</summary>
+
+`boltz` packages [Boltz](https://github.com/jwohlwend/boltz) for TAFFISH.
+
+Package identity:
+
+- name: `boltz`
+- command: `taf-boltz`
+- kind: `tool`
+- version: `2.2.1-r1`
+- license: Apache-2.0
+- upstream: <https://github.com/jwohlwend/boltz>
+
+</details>
+
+<details>
+<summary>What This App Packages</summary>
+
+This app builds Boltz 2.2.1 from the pinned upstream `v2.2.1` source archive.
+It provides the upstream CLI and Python API, CUDA-enabled PyTorch and
+cuEquivariance on `linux/amd64`, and a native CPU runtime on `linux/arm64`.
+
+The multi-gigabyte Boltz-1 and Boltz-2 checkpoints and chemical component data
+are external. TAFFISH helper commands download exact, checksum-bound assets to
+a persistent host cache; the wrapper discovers and mounts that cache read-only.
+The guarded `boltz` command refuses an accidental first-run download by default.
+
+</details>
+
+<details>
+<summary>Scope</summary>
+
+This app supports:
+
+- Boltz-2 structure prediction for proteins, DNA, RNA, ligands, and complexes
+- Boltz-2 protein-small-molecule affinity prediction
+- Boltz-1 structure prediction through `--model boltz1`
+- YAML inputs, deprecated upstream FASTA inputs, and directory batches
+- custom or empty protein MSA, optional remote MMseqs2 MSA generation,
+  templates, modified residues, cyclic polymers, and bond/pocket/contact
+  constraints
+- mmCIF or PDB structures, confidence JSON, affinity JSON, PAE/PDE/PLDDT NPZ,
+  and optional model embeddings
+- local, shared, or manually mounted model caches
+- NVIDIA GPU access on `linux/amd64` and CPU fallback on both architectures
+
+This release does not bundle model assets, training datasets, or a local MSA
+database/server. The pinned upstream source, docs, examples, and training code
+remain under `/opt/boltz/source`, but the image is validated as an inference
+runtime rather than a complete training appliance.
+
+</details>
+
+<details>
+<summary>Container Contents</summary>
+
+- `boltz`: guarded upstream CLI with platform normalization
+- `boltz-upstream`: unguarded upstream CLI used internally
+- `boltz-download-assets`: resumable download and SHA256 verification helper
+- `boltz-check-assets`: cache size/checksum and optional checkpoint-load helper
+- `python` / `python3` / `torchrun`: Python and PyTorch runtime
+- `/opt/boltz/source`: pinned upstream source, examples, scripts, and docs
+- `/opt/boltz/share/python-packages.txt`: resolved Python package inventory
+- `/opt/boltz/share/system-packages.tsv`: Debian runtime package inventory
+
+</details>
+
+<details>
+<summary>Platform and Resources</summary>
 
 - `linux/amd64`: CUDA-enabled PyTorch and cuEquivariance are included. An
   NVIDIA GPU, compatible host driver, and Docker/Podman/Apptainer GPU plumbing
@@ -296,7 +357,10 @@ are outside the offline app contract.
   intensive than GPU inference. Real requirements scale with token count,
   MSA depth, diffusion samples, and requested outputs.
 
-## Boundaries
+</details>
+
+<details>
+<summary>Boundaries</summary>
 
 - Affinity is supported only by Boltz-2 and is scientifically intended for one
   small-molecule ligand bound to a protein target. Upstream warns that affinity
@@ -312,7 +376,10 @@ are outside the offline app contract.
   OpenStructure, nested Docker/sudo, or site-specific datasets; those external
   tools are not part of the supported `boltz predict` runtime.
 
-## Testing
+</details>
+
+<details>
+<summary>Testing</summary>
 
 Dockerfile and index smoke cover exact package identity, CLI and prediction
 help, core Python/native dependency imports, architecture-specific
@@ -327,7 +394,13 @@ small protein/ssDNA complex, producing mmCIF, confidence JSON, PAE/PDE/PLDDT,
 and processed-manifest outputs. GPU hardware correctness and remote MSA service
 availability still require site-specific testing.
 
+</details>
+
 ## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: MIT.
 
 TAFFISH packaging files are Apache-2.0. Boltz source and the pinned Boltz-1 and
 Boltz-2 model repositories are MIT licensed. Bundled Python, CUDA, and system
@@ -337,3 +410,7 @@ preserved in the image.
 For Boltz-2, cite the upstream work described at
 <https://doi.org/10.1101/2025.06.14.659707>. Boltz-1 citation details and current
 guidance are available from the [upstream repository](https://github.com/jwohlwend/boltz).
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
