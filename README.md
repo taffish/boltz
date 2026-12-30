@@ -8,6 +8,17 @@ Boltz predicts molecular structures and estimates binding affinities between pro
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**Boltz 2.2.1** includes the Boltz-1 and Boltz-2 software. Select a command after the TAFFISH launcher.
+
+- `boltz` checks the model cache before prediction. `boltz-upstream` bypasses this check and can trigger automatic downloads.
+- `boltz-download-assets` fetches the separate model and chemical data files. `boltz-check-assets` checks the local cache.
+
+The arm64 build is CPU-only. The amd64 build supports NVIDIA GPUs. The optional MSA server sends queries to a remote service.
+
+The bundled training, data and benchmark scripts are source references. They require separate data and tools such as MMseqs2, OpenStructure or nested Docker.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
