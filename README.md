@@ -8,7 +8,7 @@ Boltz is developed by the [Boltz project](https://github.com/jwohlwend/boltz). [
 
 **TAFFISH Tool** · `boltz` · `2.2.1-r1`
 
-📖 **Usage guide** — Explore commands and parameters on [TAFFISH Hub](https://taffish.github.io/en/apps/boltz/2.2.1-r1/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/boltz/2.2.1-r1/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/boltz) and [GHCR](https://github.com/taffish/boltz/pkgs/container/boltz).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
